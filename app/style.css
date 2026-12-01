@@ -1,5 +1,5 @@
 /* Start page */
-.start {
+/* .start {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -13,10 +13,59 @@
 }
 
 /* Placeholder text centered on an empty page. Remove once the page has content. */
-.placeholder {
+/* .placeholder {
   display: flex;
   justify-content: center;
   align-items: center;
   min-height: 100vh;
   margin: 0;
+} */ 
+
+
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  margin: 40px;
+  color: #333;
+}
+
+h1 {
+  color: #2563eb;
+}
+
+section {
+  background: white;
+  padding: 20px;
+  margin-bottom: 25px;
+  border-radius: 8px;
+}
+
+input {
+  padding: 10px;
+  width: 280px;
+  max-width: 90%;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+button {
+  display: block;
+  padding: 10px;
+  margin-top: 8px;
+  cursor: pointer;
+  background: white;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+button:hover {
+  background: #e8f0ff;
+}
+
+#parking-lots > div {
+  background: #f8fafc;
+  padding: 15px;
+  margin: 12px 0;
+  border: 1px solid #ddd;
+  border-radius: 6px;
 }

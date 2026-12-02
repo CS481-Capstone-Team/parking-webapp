@@ -169,8 +169,8 @@ async function showEvents() {
   eventRows.replaceChildren(...allEvents.map((event) => makeRow([
     new Date(event.timestamp).toLocaleString(),
     event.sensorId,
-    // e.g. "AB (in)". Sensors in no pool only show AB or BA.
-    sensorFlips.has(event.sensorId) ? `${event.direction} (${isIn(event) ? "in" : "out"})` : event.direction,
+    // Hosts only see In or Out, never AB or BA. Sensors in no pool count as not flipped.
+    isIn(event) ? "In" : "Out",
     event.speed,
   ])));
 

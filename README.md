@@ -20,6 +20,11 @@ Open http://localhost:5173 in your browser.
 
 `npm install` is only needed the first time.
 
+Two ways to run:
+
+- `npm run dev`: MSW fakes the server. Data comes from `mocks/`. No server or sensor needed.
+- `npm run dev:server`: real pipeline. `/api` requests go to `parking-server` on http://localhost:3000, so start it first (`npm start` in `parking-server`). Data comes from the real sensors.
+
 ## Folder structure
 
 ```

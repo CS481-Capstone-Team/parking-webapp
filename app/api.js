@@ -48,6 +48,17 @@ export function setPoolPublic(poolId, isPublic) {
   return request("PATCH", `/api/pools/${poolId}`, { isPublic });
 }
 
+// Edits a pool. changes = any of { name, capacity, sensors, isPublic }. Returns the updated pool.
+// Changing sensors keeps the current count; only events from then on are added.
+export function updatePool(poolId, changes) {
+  return request("PATCH", `/api/pools/${poolId}`, changes);
+}
+
+// Deletes a pool. Its sensors become free. Returns the deleted pool.
+export function deletePool(poolId) {
+  return request("DELETE", `/api/pools/${poolId}`);
+}
+
 // H-05: sets a pool's count to a number. Returns the updated pool.
 // The server accepts any whole number, so the page should stop negative numbers.
 export function setPoolCount(poolId, count) {

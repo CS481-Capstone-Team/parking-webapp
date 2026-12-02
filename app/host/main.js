@@ -26,12 +26,24 @@ async function showTables() {
     poolNames.get(sensor.poolId) ?? "None",
   ])));
 
-  poolRows.replaceChildren(...pools.map((pool) => makeRow([
-    pool.name,
-    `${pool.count} / ${pool.capacity}`,
-    pool.sensors.map((s) => `${s.sensorId} (${s.role})`).join(", "),
-    pool.isPublic ? "Yes" : "No",
-  ])));
+  poolRows.replaceChildren(...pools.map((pool) => {
+    const row = makeRow([
+      pool.name,
+      `${pool.count} / ${pool.capacity}`,
+      pool.sensors.map((s) => `${s.sensorId} (${s.role})`).join(", "),
+      pool.isPublic ? "Yes" : "No",
+    ]);
+
+    // Does nothing yet.
+    const editButton = document.createElement("button");
+    editButton.className = "small-button";
+    editButton.textContent = "Edit";
+    editButton.dataset.poolId = pool.id;
+    const cell = document.createElement("td");
+    cell.append(editButton);
+    row.append(cell);
+    return row;
+  }));
 }
 
 showTables();

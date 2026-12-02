@@ -117,6 +117,22 @@ section h2 {
   background-color: #1D4ED8;
 }
 
+.small-button {
+  padding: 6px 14px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background-color: white;
+  color: #334155;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.small-button:hover {
+  background-color: #EFF6FF;
+  border-color: #2563EB;
+}
+
 section h3 {
   color: #334155;
   margin-bottom: 15px;

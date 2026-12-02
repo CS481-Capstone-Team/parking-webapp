@@ -177,6 +177,57 @@ dialog input {
   outline: none;
 }
 
+dialog li label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+/* Undo the text input styles for checkboxes */
+dialog input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+dialog select {
+  padding: 6px 10px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.primary-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 8px;
+  background-color: #2563EB;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.primary-button:hover {
+  background-color: #1D4ED8;
+}
+
+.primary-button:disabled {
+  background-color: #CBD5E1;
+  cursor: not-allowed;
+}
+
+.error {
+  margin-top: 12px;
+  color: #B91C1C;
+  font-size: 14px;
+}
+
 dialog input:focus {
   border-color: #2563EB;
   box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
@@ -187,6 +238,10 @@ dialog ul {
 }
 
 dialog li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 57px;
   padding: 12px 0;
   border-bottom: 1px solid #E2E8F0;
 }

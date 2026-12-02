@@ -44,7 +44,10 @@
       <button id="close-pool-modal" class="round-button" aria-label="Close">&times;</button>
     </div>
     <input id="pool-name" type="text" placeholder="Pool name">
+    <input id="pool-capacity" type="number" min="1" step="1" placeholder="Capacity">
     <ul id="pool-modal-sensors"></ul>
+    <p id="pool-modal-error" class="error"></p>
+    <button id="make-pool" class="primary-button" disabled>Make pool</button>
   </dialog>
 
   <script type="module" src="./main.js"></script>

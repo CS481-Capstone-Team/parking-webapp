@@ -163,6 +163,18 @@ section td {
   border-bottom: 1px solid #E2E8F0;
 }
 
+/* Long tables scroll inside their section. The header row stays at the top. */
+.scroll-box {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.scroll-box th {
+  position: sticky;
+  top: 0;
+  background-color: white;
+}
+
 section th {
   color: #64748B;
   font-size: 13px;

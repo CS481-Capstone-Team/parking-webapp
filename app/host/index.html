@@ -46,8 +46,24 @@
     </table>
   </section>
 
-  <section id="history">
-    <h2>History</h2>
+  <section id="events">
+    <div class="section-header">
+      <h2>Events</h2>
+      <button id="refresh-events" class="round-button" aria-label="Refresh events">&#x21bb;</button>
+    </div>
+    <div class="scroll-box">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Sensor</th>
+            <th>Direction</th>
+            <th>Speed</th>
+          </tr>
+        </thead>
+        <tbody id="event-rows"></tbody>
+      </table>
+    </div>
   </section>
 
   <dialog id="pool-modal">

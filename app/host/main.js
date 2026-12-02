@@ -1,4 +1,4 @@
-import { getSensors, getPools, createPool, updatePool, deletePool, setPoolCount } from "../api.js";
+import { getSensors, getEvents, getPools, createPool, updatePool, deletePool, setPoolCount } from "../api.js";
 
 const sensorRows = document.getElementById("sensor-rows");
 const poolRows = document.getElementById("pool-rows");
@@ -52,6 +52,26 @@ async function showTables() {
 }
 
 showTables();
+
+// ---------- Events ----------
+
+const eventRows = document.getElementById("event-rows");
+
+// Fills the events table, newest first. Only runs on page load and when Refresh is clicked.
+async function showEvents() {
+  const events = await getEvents();
+  events.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+  eventRows.replaceChildren(...events.map((event) => makeRow([
+    new Date(event.timestamp).toLocaleString(),
+    event.sensorId,
+    event.direction,
+    event.speed,
+  ])));
+}
+
+showEvents();
+
+document.getElementById("refresh-events").addEventListener("click", showEvents);
 
 // ---------- Pool modal (new and edit) ----------
 

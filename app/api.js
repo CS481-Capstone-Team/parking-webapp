@@ -44,11 +44,6 @@ export function createPool(pool) {
   return request("POST", "/api/pools", pool);
 }
 
-// H-06: show or hide a pool for Guests. Returns the updated pool.
-export function setPoolPublic(poolId, isPublic) {
-  return request("PATCH", `/api/pools/${poolId}`, { isPublic });
-}
-
 // Edits a pool. changes = any of { name, capacity, sensors, isPublic }. Returns the updated pool.
 // Changing sensors keeps the current count; only events from then on are added.
 export function updatePool(poolId, changes) {

@@ -66,6 +66,16 @@
     <button id="delete-pool" class="danger-button" hidden>Delete pool</button>
   </dialog>
 
+  <dialog id="count-modal">
+    <div class="section-header">
+      <h2 id="count-modal-title">Override count</h2>
+      <button id="close-count-modal" class="round-button" aria-label="Close">&times;</button>
+    </div>
+    <input id="count-input" type="number" min="0" step="1" placeholder="Cars inside now">
+    <p id="count-modal-error" class="error"></p>
+    <button id="save-count" class="primary-button" disabled>Save count</button>
+  </dialog>
+
   <script type="module" src="./main.js"></script>
 </body>
 </html>

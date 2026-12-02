@@ -133,6 +133,15 @@ section h2 {
   border-color: #2563EB;
 }
 
+/* Buttons at the end of a table row, side by side */
+.row-buttons {
+  white-space: nowrap;
+}
+
+.row-buttons .small-button + .small-button {
+  margin-left: 8px;
+}
+
 section h3 {
   color: #334155;
   margin-bottom: 15px;

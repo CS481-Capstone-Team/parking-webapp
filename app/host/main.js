@@ -1,4 +1,4 @@
-import { getSensors, getPools, createPool, updatePool, deletePool } from "../api.js";
+import { getSensors, getPools, createPool, updatePool, deletePool, setPoolCount } from "../api.js";
 
 const sensorRows = document.getElementById("sensor-rows");
 const poolRows = document.getElementById("pool-rows");
@@ -38,8 +38,14 @@ async function showTables() {
     editButton.className = "small-button";
     editButton.textContent = "Edit";
     editButton.addEventListener("click", () => openPoolModal(pool));
+    const countButton = document.createElement("button");
+    countButton.className = "small-button";
+    countButton.textContent = "Override count";
+    countButton.addEventListener("click", () => openCountModal(pool));
+
     const cell = document.createElement("td");
-    cell.append(editButton);
+    cell.className = "row-buttons";
+    cell.append(editButton, countButton);
     row.append(cell);
     return row;
   }));
@@ -174,5 +180,57 @@ deletePoolButton.addEventListener("click", async () => {
     showTables();
   } catch (err) {
     poolModalError.textContent = err.message;
+  }
+});
+
+// ---------- Override count modal ----------
+
+const countModal = document.getElementById("count-modal");
+const countModalTitle = document.getElementById("count-modal-title");
+const countInput = document.getElementById("count-input");
+const countModalError = document.getElementById("count-modal-error");
+const saveCountButton = document.getElementById("save-count");
+
+// The pool whose count is being set.
+let countPool = null;
+
+// Only a whole number of 0 or more. The server accepts negatives, so the page stops them.
+function readCount() {
+  const value = countInput.value.trim();
+  if (!/^\d+$/.test(value)) return null;
+  return Number(value);
+}
+
+function openCountModal(pool) {
+  countPool = pool;
+  countModalTitle.textContent = `Override count: ${pool.name}`;
+  countInput.value = Math.max(pool.count, 0);
+  countModalError.textContent = "";
+  saveCountButton.disabled = readCount() === null;
+  countModal.showModal();
+  countInput.select();
+}
+
+countInput.addEventListener("input", () => {
+  saveCountButton.disabled = readCount() === null;
+});
+
+document.getElementById("close-count-modal").addEventListener("click", () => {
+  countModal.close();
+});
+
+saveCountButton.addEventListener("click", async () => {
+  const count = readCount();
+  if (count === null) return;
+
+  saveCountButton.disabled = true;
+  countModalError.textContent = "";
+  try {
+    await setPoolCount(countPool.id, count);
+    countModal.close();
+    showTables();
+  } catch (err) {
+    countModalError.textContent = err.message;
+    saveCountButton.disabled = false;
   }
 });

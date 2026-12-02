@@ -49,16 +49,24 @@ function error(status, message) {
   return HttpResponse.json({ error: message }, { status });
 }
 
-// Checks a new pool. Returns an error message, or null if it is fine.
-function checkNewPool(body) {
-  const { name, capacity, sensors } = body;
+// Each check below returns an error message, or null if it is fine.
 
+function checkName(name) {
   if (typeof name !== "string" || name.trim() === "") {
     return "Pool needs a name.";
   }
+  return null;
+}
+
+function checkCapacity(capacity) {
   if (!Number.isInteger(capacity) || capacity < 1) {
     return "Capacity must be a whole number of at least 1.";
   }
+  return null;
+}
+
+// poolId is the pool being edited, so its own sensors are allowed. null for a new pool.
+function checkSensors(sensors, poolId) {
   if (!Array.isArray(sensors)) {
     return "Pool needs a list of sensors.";
   }
@@ -71,7 +79,8 @@ function checkNewPool(body) {
     if (seen.has(sensorId)) {
       return `Sensor ${sensorId} is added twice.`;
     }
-    if (poolOfSensor(sensorId)) {
+    const owner = poolOfSensor(sensorId);
+    if (owner && owner !== poolId) {
       return `Sensor ${sensorId} is already in another pool.`;
     }
     if (role !== "in" && role !== "out") {
@@ -87,6 +96,42 @@ function checkNewPool(body) {
     return "Pool needs at least one out sensor.";
   }
   return null;
+}
+
+function checkNewPool(body) {
+  if ("isPublic" in body && typeof body.isPublic !== "boolean") {
+    return "isPublic must be true or false.";
+  }
+  return checkName(body.name) ?? checkCapacity(body.capacity) ?? checkSensors(body.sensors, null);
+}
+
+// Checks a pool edit. Only the fields that were sent are checked.
+function checkPoolEdit(body, poolId) {
+  const fields = ["name", "capacity", "sensors", "isPublic"];
+  if (typeof body !== "object" || body === null || !fields.some((f) => f in body)) {
+    return "Nothing to change.";
+  }
+  if ("isPublic" in body && typeof body.isPublic !== "boolean") {
+    return "isPublic must be true or false.";
+  }
+  return (
+    ("name" in body ? checkName(body.name) : null) ??
+    ("capacity" in body ? checkCapacity(body.capacity) : null) ??
+    ("sensors" in body ? checkSensors(body.sensors, poolId) : null)
+  );
+}
+
+// Applies a checked edit to a pool.
+function applyPoolEdit(pool, body) {
+  if ("name" in body) pool.name = body.name.trim();
+  if ("capacity" in body) pool.capacity = body.capacity;
+  if ("isPublic" in body) pool.isPublic = body.isPublic;
+  if ("sensors" in body) {
+    // Keep the current count, then only count events from now on with the new sensors.
+    pool.resetCount = getPoolCount(pool);
+    pool.resetAt = new Date().toISOString();
+    pool.sensors = body.sensors.map(({ sensorId, role }) => ({ sensorId, role }));
+  }
 }
 
 export const handlers = [
@@ -115,7 +160,7 @@ export const handlers = [
     return HttpResponse.json(hostPools().map(toHostPool));
   }),
 
-  // H-03: make a new pool. Body: { name, capacity, sensors: [{ sensorId, role }] }
+  // H-03: make a new pool. Body: { name, capacity, sensors: [{ sensorId, role }], isPublic? }. Private unless isPublic is true.
   http.post("/api/pools", async ({ request }) => {
     const body = await request.json();
     const problem = checkNewPool(body);
@@ -128,7 +173,7 @@ export const handlers = [
       establishmentId: HOST_ESTABLISHMENT_ID,
       name: body.name.trim(),
       capacity: body.capacity,
-      isPublic: false,
+      isPublic: body.isPublic ?? false,
       sensors: body.sensors.map(({ sensorId, role }) => ({ sensorId, role })),
       resetAt: new Date().toISOString(),
       resetCount: 0,
@@ -138,7 +183,7 @@ export const handlers = [
     return HttpResponse.json(toHostPool(pool), { status: 201 });
   }),
 
-  // H-06: change a pool. Body: { isPublic: true } or { isPublic: false }
+  // H-06 and editing: change a pool. Body: any of { name, capacity, sensors, isPublic }
   http.patch("/api/pools/:id", async ({ request, params }) => {
     const pool = hostPools().find((p) => p.id === params.id);
     if (!pool) {
@@ -146,13 +191,27 @@ export const handlers = [
     }
 
     const body = await request.json();
-    if (typeof body.isPublic !== "boolean") {
-      return error(400, "isPublic must be true or false.");
+    const problem = checkPoolEdit(body, pool.id);
+    if (problem) {
+      return error(400, problem);
     }
 
-    pool.isPublic = body.isPublic;
+    applyPoolEdit(pool, body);
     save();
     return HttpResponse.json(toHostPool(pool));
+  }),
+
+  // Delete a pool. Its sensors become free. Returns the deleted pool.
+  http.delete("/api/pools/:id", ({ params }) => {
+    const pool = hostPools().find((p) => p.id === params.id);
+    if (!pool) {
+      return error(404, "Pool not found.");
+    }
+
+    const deleted = toHostPool(pool);
+    db.pools.splice(db.pools.indexOf(pool), 1);
+    save();
+    return HttpResponse.json(deleted);
   }),
 
   // H-05: set a pool's count by hand. Body: { count: 12 }

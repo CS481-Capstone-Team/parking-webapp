@@ -7,17 +7,98 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body class="placeholder">
-  <div>
-    <p>This is the Host dashboard. Add the Host items here! :)</p>
-    <ul>
-      <li>H-01 See sensors: status (online/offline) and battery. Live.</li>
-      <li>H-02 Browse event records: table of events (sensor, time, direction, speed), filter and sort.</li>
-      <li>H-03 Make a pool: name, capacity, sensors as in or out. Needs at least one in and one out.</li>
-      <li>H-04 See pool count: real count out of capacity. Live.</li>
-      <li>H-05 Set pool count: set the count to a number. No numbers below 0.</li>
-      <li>H-06 Share pool: make the pool visible to Guests.</li>
-    </ul>
-  </div>
+  <h1><span class="light">Welcome</span> Mr. Establishment Owner</h1>
+
+  <section id="sensors">
+    <div class="section-header">
+      <h2>Sensors</h2>
+      <button id="add-sensor" class="round-button" aria-label="Add sensor">+</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Sensor</th>
+          <th>Status</th>
+          <th>Battery</th>
+          <th>Pool</th>
+        </tr>
+      </thead>
+      <tbody id="sensor-rows"></tbody>
+    </table>
+  </section>
+
+  <section id="pools">
+    <div class="section-header">
+      <h2>Pools</h2>
+      <button id="add-pool" class="round-button" aria-label="Add pool">+</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Pool</th>
+          <th>Count</th>
+          <th>Sensors</th>
+          <th>Public</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="pool-rows"></tbody>
+    </table>
+  </section>
+
+  <section id="events">
+    <div class="section-header">
+      <h2>Events</h2>
+      <button id="refresh-events" class="round-button" aria-label="Refresh events">&#x21bb;</button>
+    </div>
+    <div class="range-row">
+      <label>From <input id="events-from" type="datetime-local" step="3600"></label>
+      <label>To <input id="events-to" type="datetime-local" step="3600"></label>
+    </div>
+    <div class="chart-box">
+      <canvas id="events-chart" aria-label="Cars in and out per hour"></canvas>
+    </div>
+    <p id="events-chart-message" class="chart-message"></p>
+    <div class="scroll-box">
+      <table>
+        <thead>
+          <tr>
+            <th>Time</th>
+            <th>Sensor</th>
+            <th>Direction</th>
+            <th>Speed</th>
+          </tr>
+        </thead>
+        <tbody id="event-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <dialog id="pool-modal">
+    <div class="section-header">
+      <h2 id="pool-modal-title">New pool</h2>
+      <button id="close-pool-modal" class="round-button" aria-label="Close">&times;</button>
+    </div>
+    <input id="pool-name" type="text" placeholder="Pool name">
+    <input id="pool-capacity" type="number" min="1" step="1" placeholder="Capacity">
+    <label class="checkbox-row">
+      <input id="pool-public" type="checkbox"> Public
+    </label>
+    <ul id="pool-modal-sensors"></ul>
+    <p id="pool-modal-error" class="error"></p>
+    <button id="save-pool" class="primary-button" disabled>Make pool</button>
+    <button id="delete-pool" class="danger-button" hidden>Delete pool</button>
+  </dialog>
+
+  <dialog id="count-modal">
+    <div class="section-header">
+      <h2 id="count-modal-title">Override count</h2>
+      <button id="close-count-modal" class="round-button" aria-label="Close">&times;</button>
+    </div>
+    <input id="count-input" type="number" min="0" step="1" placeholder="Cars inside now">
+    <p id="count-modal-error" class="error"></p>
+    <button id="save-count" class="primary-button" disabled>Save count</button>
+  </dialog>
 
   <script type="module" src="./main.js"></script>
 </body>

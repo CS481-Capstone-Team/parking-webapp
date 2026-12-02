@@ -65,6 +65,10 @@ body > h1 {
   border-radius: 12px;
 }
 
+body > h1 .light {
+  font-weight: normal;
+}
+
 /* =====================================
    SECTIONS
 ===================================== */
@@ -84,9 +88,264 @@ section h2 {
   margin-bottom: 20px;
 }
 
+/* Title on the left, buttons on the right */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-header h2 {
+  margin-bottom: 0;
+}
+
+.round-button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background-color: #2563EB;
+  color: white;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.round-button:hover {
+  background-color: #1D4ED8;
+}
+
+.small-button {
+  padding: 6px 14px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  background-color: white;
+  color: #334155;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.small-button:hover {
+  background-color: #EFF6FF;
+  border-color: #2563EB;
+}
+
+/* Buttons at the end of a table row, side by side */
+.row-buttons {
+  white-space: nowrap;
+}
+
+.row-buttons .small-button + .small-button {
+  margin-left: 8px;
+}
+
 section h3 {
   color: #334155;
   margin-bottom: 15px;
+}
+
+/* =====================================
+   TABLES
+===================================== */
+
+section table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+section th,
+section td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+/* =====================================
+   EVENTS CHART
+===================================== */
+
+.range-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.range-row label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748B;
+  font-size: 14px;
+}
+
+.range-row input {
+  padding: 8px 10px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.chart-box {
+  position: relative;
+  height: 300px;
+  margin-bottom: 10px;
+}
+
+.chart-message {
+  color: #64748B;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+/* Long tables scroll inside their section. The header row stays at the top. */
+.scroll-box {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.scroll-box th {
+  position: sticky;
+  top: 0;
+  background-color: white;
+}
+
+section th {
+  color: #64748B;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =====================================
+   MODAL
+===================================== */
+
+dialog {
+  width: 90%;
+  max-width: 480px;
+  margin: auto;
+  padding: 30px;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
+}
+
+dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.4);
+}
+
+dialog h2 {
+  color: #172554;
+  font-size: 22px;
+}
+
+dialog input {
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  font-size: 15px;
+  outline: none;
+}
+
+.checkbox-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 5px;
+  cursor: pointer;
+}
+
+.danger-button {
+  width: 100%;
+  padding: 10px;
+  margin-top: 10px;
+  border: none;
+  background: none;
+  color: #B91C1C;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.danger-button:hover {
+  text-decoration: underline;
+}
+
+.danger-button[hidden] {
+  display: none;
+}
+
+dialog li label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+/* Undo the text input styles for checkboxes */
+dialog input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+dialog select {
+  padding: 6px 10px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.primary-button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 8px;
+  background-color: #2563EB;
+  color: white;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.primary-button:hover {
+  background-color: #1D4ED8;
+}
+
+.primary-button:disabled {
+  background-color: #CBD5E1;
+  cursor: not-allowed;
+}
+
+.error {
+  margin-top: 12px;
+  color: #B91C1C;
+  font-size: 14px;
+}
+
+dialog input:focus {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+dialog ul {
+  list-style: none;
+}
+
+dialog li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 57px;
+  padding: 12px 0;
+  border-bottom: 1px solid #E2E8F0;
 }
 
 /* =====================================

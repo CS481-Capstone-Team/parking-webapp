@@ -1,32 +1,40 @@
 import { getSensors, getPools, createPool } from "../api.js";
 
 const sensorRows = document.getElementById("sensor-rows");
+const poolRows = document.getElementById("pool-rows");
 
-// Fills the sensor table. The API only gives a poolId, so pool names come from getPools.
-async function showSensors() {
+// Makes a table row with one cell per text.
+function makeRow(cells) {
+  const row = document.createElement("tr");
+  for (const text of cells) {
+    const cell = document.createElement("td");
+    cell.textContent = text;
+    row.append(cell);
+  }
+  return row;
+}
+
+// Fills the sensor and pool tables. The sensor API only gives a poolId, so pool names come from getPools.
+async function showTables() {
   const [sensors, pools] = await Promise.all([getSensors(), getPools()]);
   const poolNames = new Map(pools.map((pool) => [pool.id, pool.name]));
 
-  const rows = sensors.map((sensor) => {
-    const row = document.createElement("tr");
-    const cells = [
-      sensor.id,
-      sensor.online ? "Online" : "Offline",
-      `${sensor.battery}%`,
-      poolNames.get(sensor.poolId) ?? "None",
-    ];
-    for (const text of cells) {
-      const cell = document.createElement("td");
-      cell.textContent = text;
-      row.append(cell);
-    }
-    return row;
-  });
+  sensorRows.replaceChildren(...sensors.map((sensor) => makeRow([
+    sensor.id,
+    sensor.online ? "Online" : "Offline",
+    `${sensor.battery}%`,
+    poolNames.get(sensor.poolId) ?? "None",
+  ])));
 
-  sensorRows.replaceChildren(...rows);
+  poolRows.replaceChildren(...pools.map((pool) => makeRow([
+    pool.name,
+    `${pool.count} / ${pool.capacity}`,
+    pool.sensors.map((s) => `${s.sensorId} (${s.role})`).join(", "),
+    pool.isPublic ? "Yes" : "No",
+  ])));
 }
 
-showSensors();
+showTables();
 
 // ---------- New pool modal ----------
 
@@ -88,7 +96,7 @@ document.getElementById("close-pool-modal").addEventListener("click", () => {
   poolModal.close();
 });
 
-// Sends the new pool to the server. On success, closes the modal and refreshes the sensor table.
+// Sends the new pool to the server. On success, closes the modal and refreshes both tables.
 // On failure, shows the server's message (e.g. "Pool needs a name.").
 makePoolButton.addEventListener("click", async () => {
   const sensors = [...poolModalSensors.querySelectorAll("li")]
@@ -110,7 +118,7 @@ makePoolButton.addEventListener("click", async () => {
   try {
     await createPool(pool);
     poolModal.close();
-    showSensors();
+    showTables();
   } catch (err) {
     poolModalError.textContent = err.message;
     makePoolButton.disabled = false;

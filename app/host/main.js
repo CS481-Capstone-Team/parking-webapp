@@ -52,7 +52,9 @@ async function showTables() {
   }));
 }
 
+// Live: load now, then again every 5 seconds (same as the Guest page).
 showTables();
+setInterval(showTables, 5000);
 
 // ---------- Events ----------
 

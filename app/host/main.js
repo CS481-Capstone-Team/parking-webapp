@@ -1,4 +1,5 @@
 import { getSensors, getEvents, getPools, createPool, updatePool, deletePool, setPoolCount } from "../api.js";
+import Chart from "chart.js/auto";
 
 const sensorRows = document.getElementById("sensor-rows");
 const poolRows = document.getElementById("pool-rows");
@@ -56,22 +57,125 @@ showTables();
 // ---------- Events ----------
 
 const eventRows = document.getElementById("event-rows");
+const eventsFromInput = document.getElementById("events-from");
+const eventsToInput = document.getElementById("events-to");
+const eventsChartMessage = document.getElementById("events-chart-message");
 
-// Fills the events table, newest first. Only runs on page load and when Refresh is clicked.
+const HOUR_MS = 60 * 60 * 1000;
+const MAX_HOURS = 31 * 24; // Longer ranges have too many bars to read.
+
+// Every event from the last load. The chart reads from this when the range changes.
+let allEvents = [];
+let eventsChart = null;
+
+// Start of the hour a date is in, in local time.
+function startOfHour(date) {
+  const hour = new Date(date);
+  hour.setMinutes(0, 0, 0);
+  return hour;
+}
+
+// A date as a datetime-local input value, e.g. "2026-11-19T17:00".
+function toInputValue(date) {
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:00`;
+}
+
+// Draws cars in and out per hour, from the From hour up to the To hour.
+function showEventsChart() {
+  const from = startOfHour(new Date(eventsFromInput.value));
+  const to = startOfHour(new Date(eventsToInput.value));
+  const hours = (to - from) / HOUR_MS;
+
+  let problem = null;
+  if (isNaN(hours)) problem = "Pick a From and To time.";
+  else if (hours <= 0) problem = "From must be before To.";
+  else if (hours > MAX_HOURS) problem = "Pick a range of 31 days or less.";
+  eventsChartMessage.textContent = problem ?? "";
+  if (problem) {
+    eventsChart?.destroy();
+    eventsChart = null;
+    return;
+  }
+
+  // One slot per hour, then count each event into its hour.
+  const ins = new Array(hours).fill(0);
+  const outs = new Array(hours).fill(0);
+  for (const event of allEvents) {
+    const slot = Math.floor((new Date(event.timestamp) - from) / HOUR_MS);
+    if (slot < 0 || slot >= hours) continue;
+    if (event.direction === "in") ins[slot]++;
+    else outs[slot]++;
+  }
+
+  const oneDay = hours <= 24;
+  const labels = ins.map((_, i) => {
+    const hour = new Date(from.getTime() + i * HOUR_MS);
+    return oneDay
+      ? hour.toLocaleTimeString([], { hour: "numeric" })
+      : hour.toLocaleString([], { month: "short", day: "numeric", hour: "numeric" });
+  });
+
+  const data = {
+    labels,
+    datasets: [
+      { label: "In", data: ins, backgroundColor: "#2a78d6", borderRadius: 4 },
+      { label: "Out", data: outs, backgroundColor: "#eb6834", borderRadius: 4 },
+    ],
+  };
+
+  if (eventsChart) {
+    eventsChart.data = data;
+    eventsChart.update();
+    return;
+  }
+
+  eventsChart = new Chart(document.getElementById("events-chart"), {
+    type: "bar",
+    data,
+    options: {
+      maintainAspectRatio: false,
+      // Hovering anywhere over an hour shows both its bars.
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "top", align: "end", labels: { color: "#334155", usePointStyle: true, pointStyle: "rectRounded" } },
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: "#64748B", maxRotation: 0, autoSkip: true } },
+        y: { beginAtZero: true, grid: { color: "#E2E8F0" }, border: { display: false }, ticks: { color: "#64748B", precision: 0 } },
+      },
+    },
+  });
+}
+
+// Loads every event, then fills the table (newest first) and the chart.
+// Only runs on page load and when Refresh is clicked.
 async function showEvents() {
-  const events = await getEvents();
-  events.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
-  eventRows.replaceChildren(...events.map((event) => makeRow([
+  allEvents = await getEvents();
+  allEvents.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+
+  eventRows.replaceChildren(...allEvents.map((event) => makeRow([
     new Date(event.timestamp).toLocaleString(),
     event.sensorId,
     event.direction,
     event.speed,
   ])));
+
+  // First load: show the 24 hours up to the newest event.
+  if (!eventsFromInput.value || !eventsToInput.value) {
+    const newest = allEvents.length > 0 ? new Date(allEvents[0].timestamp) : new Date();
+    const to = new Date(startOfHour(newest).getTime() + HOUR_MS);
+    eventsToInput.value = toInputValue(to);
+    eventsFromInput.value = toInputValue(new Date(to.getTime() - 24 * HOUR_MS));
+  }
+  showEventsChart();
 }
 
 showEvents();
 
 document.getElementById("refresh-events").addEventListener("click", showEvents);
+eventsFromInput.addEventListener("change", showEventsChart);
+eventsToInput.addEventListener("change", showEventsChart);
 
 // ---------- Pool modal (new and edit) ----------
 

@@ -51,6 +51,14 @@
       <h2>Events</h2>
       <button id="refresh-events" class="round-button" aria-label="Refresh events">&#x21bb;</button>
     </div>
+    <div class="range-row">
+      <label>From <input id="events-from" type="datetime-local" step="3600"></label>
+      <label>To <input id="events-to" type="datetime-local" step="3600"></label>
+    </div>
+    <div class="chart-box">
+      <canvas id="events-chart" aria-label="Cars in and out per hour"></canvas>
+    </div>
+    <p id="events-chart-message" class="chart-message"></p>
     <div class="scroll-box">
       <table>
         <thead>

@@ -242,6 +242,23 @@ dialog h2 {
   font-size: 22px;
 }
 
+/* Collapsible help text, closed by default */
+.info {
+  margin-bottom: 15px;
+  font-size: 14px;
+  color: #475569;
+}
+
+.info summary {
+  color: #2563EB;
+  cursor: pointer;
+}
+
+.info p {
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
 dialog input {
   width: 100%;
   padding: 12px 15px;
@@ -292,13 +309,6 @@ dialog input[type="checkbox"] {
   height: 16px;
   margin: 0;
   padding: 0;
-}
-
-dialog select {
-  padding: 6px 10px;
-  border: 1px solid #CBD5E1;
-  border-radius: 8px;
-  font-size: 14px;
 }
 
 .primary-button {

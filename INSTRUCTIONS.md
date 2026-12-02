@@ -64,7 +64,7 @@ Live data works this way: ask again every few seconds.
 | `searchEstablishments(name)` | Guest: find establishments by name |
 | `getEstablishmentPools(establishmentId)` | Guest: an establishment's public pools |
 
-If the server says no (e.g. a pool without an "in" sensor), the function throws an error. Show its message with `try { ... } catch (err) { ... err.message ... }`.
+If the server says no (e.g. a pool without a sensor), the function throws an error. Show its message with `try { ... } catch (err) { ... err.message ... }`.
 
 ## Rules
 

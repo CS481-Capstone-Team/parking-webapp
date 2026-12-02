@@ -7,7 +7,7 @@ if (import.meta.env.MODE === "development") {
 }
 
 // Sends a request and returns the JSON reply.
-// If the server says no (e.g. a pool without an "in" sensor), throws an Error with its message.
+// If the server says no (e.g. a pool without a sensor), throws an Error with its message.
 async function request(method, url, body) {
   const response = await fetch(url, {
     method,
@@ -28,7 +28,7 @@ export function getSensors() {
   return request("GET", "/api/sensors");
 }
 
-// H-02: [{ id, sensorId, timestamp, direction, speed }]. Every event. Filter and sort on the page.
+// H-02: [{ id, sensorId, timestamp, direction: "AB" | "BA", speed }]. Every event. Filter and sort on the page.
 export function getEvents() {
   return request("GET", "/api/events");
 }
@@ -38,7 +38,8 @@ export function getPools() {
   return request("GET", "/api/pools");
 }
 
-// H-03: pool = { name, capacity, sensors: [{ sensorId, role: "in" | "out" }], isPublic? }. Returns the new pool.
+// H-03: pool = { name, capacity, sensors: [{ sensorId, flipped }], isPublic? }. Returns the new pool.
+// "AB" events count as in and "BA" as out, the other way round if flipped.
 // Private unless isPublic is true.
 export function createPool(pool) {
   return request("POST", "/api/pools", pool);

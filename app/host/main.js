@@ -31,7 +31,7 @@ async function showTables() {
     const row = makeRow([
       pool.name,
       `${pool.count} / ${pool.capacity}`,
-      pool.sensors.map((s) => `${s.sensorId} (${s.role})`).join(", "),
+      pool.sensors.map((s) => (s.flipped ? `${s.sensorId} (flipped)` : s.sensorId)).join(", "),
       pool.isPublic ? "Yes" : "No",
     ]);
 
@@ -70,6 +70,14 @@ const MAX_HOURS = 31 * 24; // Longer ranges have too many bars to read.
 let allEvents = [];
 let eventsChart = null;
 
+// sensorId -> flipped, for sensors in a pool, from the last load.
+let sensorFlips = new Map();
+
+// "AB" counts as in, "BA" as out, the other way round if the sensor is flipped in its pool.
+function isIn(event) {
+  return (event.direction === "AB") !== (sensorFlips.get(event.sensorId) ?? false);
+}
+
 // Start of the hour a date is in, in local time.
 function startOfHour(date) {
   const hour = new Date(date);
@@ -106,7 +114,7 @@ function showEventsChart() {
   for (const event of allEvents) {
     const slot = Math.floor((new Date(event.timestamp) - from) / HOUR_MS);
     if (slot < 0 || slot >= hours) continue;
-    if (event.direction === "in") ins[slot]++;
+    if (isIn(event)) ins[slot]++;
     else outs[slot]++;
   }
 
@@ -153,13 +161,16 @@ function showEventsChart() {
 // Loads every event, then fills the table (newest first) and the chart.
 // Only runs on page load and when Refresh is clicked.
 async function showEvents() {
-  allEvents = await getEvents();
+  const [events, pools] = await Promise.all([getEvents(), getPools()]);
+  allEvents = events;
+  sensorFlips = new Map(pools.flatMap((pool) => pool.sensors.map((s) => [s.sensorId, s.flipped])));
   allEvents.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
 
   eventRows.replaceChildren(...allEvents.map((event) => makeRow([
     new Date(event.timestamp).toLocaleString(),
     event.sensorId,
-    event.direction,
+    // e.g. "AB (in)". Sensors in no pool only show AB or BA.
+    sensorFlips.has(event.sensorId) ? `${event.direction} (${isIn(event) ? "in" : "out"})` : event.direction,
     event.speed,
   ])));
 
@@ -194,15 +205,13 @@ const deletePoolButton = document.getElementById("delete-pool");
 // The pool being edited, or null when making a new one.
 let editingPool = null;
 
-// A pool needs at least one ticked "in" sensor and one ticked "out" sensor.
+// A pool needs at least one ticked sensor.
 function updateSaveButton() {
-  const roles = [...poolModalSensors.querySelectorAll("li")]
-    .filter((item) => item.querySelector("input[type=checkbox]").checked)
-    .map((item) => item.querySelector("select").value);
-  savePoolButton.disabled = !(roles.includes("in") && roles.includes("out"));
+  savePoolButton.disabled = !poolModalSensors.querySelector("input[type=checkbox]:checked");
 }
 
-// One row per sensor: a checkbox, and an in/out dropdown shown only when ticked.
+// One row per sensor: a checkbox, and a Normal/Flipped button shown only when ticked.
+// Normal: AB (A then B) counts as in. Flipped: BA counts as in.
 // current is the sensor's place in the pool being edited, if it has one.
 function makeSensorItem(sensor, current) {
   const item = document.createElement("li");
@@ -213,23 +222,23 @@ function makeSensorItem(sensor, current) {
   checkbox.checked = Boolean(current);
   label.append(checkbox, sensor.id);
 
-  const role = document.createElement("select");
-  for (const value of ["in", "out"]) {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
-    role.append(option);
+  const flip = document.createElement("button");
+  flip.type = "button";
+  flip.className = "small-button flip-button";
+  function setFlipped(flipped) {
+    flip.dataset.flipped = flipped;
+    flip.textContent = flipped ? "Flipped ⇄" : "Normal ⇄";
   }
-  if (current) role.value = current.role;
-  role.hidden = !checkbox.checked;
+  setFlipped(current?.flipped ?? false);
+  flip.hidden = !checkbox.checked;
 
   checkbox.addEventListener("change", () => {
-    role.hidden = !checkbox.checked;
+    flip.hidden = !checkbox.checked;
     updateSaveButton();
   });
-  role.addEventListener("change", updateSaveButton);
+  flip.addEventListener("click", () => setFlipped(flip.dataset.flipped !== "true"));
 
-  item.append(label, role);
+  item.append(label, flip);
   return item;
 }
 
@@ -268,10 +277,10 @@ savePoolButton.addEventListener("click", async () => {
   const sensors = [...poolModalSensors.querySelectorAll("li")]
     .map((item) => ({
       checkbox: item.querySelector("input[type=checkbox]"),
-      role: item.querySelector("select").value,
+      flipped: item.querySelector(".flip-button").dataset.flipped === "true",
     }))
     .filter(({ checkbox }) => checkbox.checked)
-    .map(({ checkbox, role }) => ({ sensorId: checkbox.value, role }));
+    .map(({ checkbox, flipped }) => ({ sensorId: checkbox.value, flipped }));
 
   const pool = {
     name: poolNameInput.value,

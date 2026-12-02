@@ -65,6 +65,10 @@ body > h1 {
   border-radius: 12px;
 }
 
+body > h1 .light {
+  font-weight: normal;
+}
+
 /* =====================================
    SECTIONS
 ===================================== */

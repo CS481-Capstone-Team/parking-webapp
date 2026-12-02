@@ -1,4 +1,4 @@
-import { getSensors, getPools, createPool } from "../api.js";
+import { getSensors, getPools, createPool, updatePool, deletePool } from "../api.js";
 
 const sensorRows = document.getElementById("sensor-rows");
 const poolRows = document.getElementById("pool-rows");
@@ -34,11 +34,10 @@ async function showTables() {
       pool.isPublic ? "Yes" : "No",
     ]);
 
-    // Does nothing yet.
     const editButton = document.createElement("button");
     editButton.className = "small-button";
     editButton.textContent = "Edit";
-    editButton.dataset.poolId = pool.id;
+    editButton.addEventListener("click", () => openPoolModal(pool));
     const cell = document.createElement("td");
     cell.append(editButton);
     row.append(cell);
@@ -48,69 +47,92 @@ async function showTables() {
 
 showTables();
 
-// ---------- New pool modal ----------
+// ---------- Pool modal (new and edit) ----------
 
 const poolModal = document.getElementById("pool-modal");
+const poolModalTitle = document.getElementById("pool-modal-title");
 const poolModalSensors = document.getElementById("pool-modal-sensors");
-const makePoolButton = document.getElementById("make-pool");
 const poolNameInput = document.getElementById("pool-name");
 const poolCapacityInput = document.getElementById("pool-capacity");
+const poolPublicInput = document.getElementById("pool-public");
 const poolModalError = document.getElementById("pool-modal-error");
+const savePoolButton = document.getElementById("save-pool");
+const deletePoolButton = document.getElementById("delete-pool");
+
+// The pool being edited, or null when making a new one.
+let editingPool = null;
 
 // A pool needs at least one ticked "in" sensor and one ticked "out" sensor.
-function updateMakePoolButton() {
+function updateSaveButton() {
   const roles = [...poolModalSensors.querySelectorAll("li")]
     .filter((item) => item.querySelector("input[type=checkbox]").checked)
     .map((item) => item.querySelector("select").value);
-  makePoolButton.disabled = !(roles.includes("in") && roles.includes("out"));
+  savePoolButton.disabled = !(roles.includes("in") && roles.includes("out"));
 }
 
-// Opens the modal and lists every sensor.
-document.getElementById("add-pool").addEventListener("click", async () => {
-  poolModalSensors.replaceChildren();
-  poolNameInput.value = "";
-  poolCapacityInput.value = "";
+// One row per sensor: a checkbox, and an in/out dropdown shown only when ticked.
+// current is the sensor's place in the pool being edited, if it has one.
+function makeSensorItem(sensor, current) {
+  const item = document.createElement("li");
+  const label = document.createElement("label");
+  const checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.value = sensor.id;
+  checkbox.checked = Boolean(current);
+  label.append(checkbox, sensor.id);
+
+  const role = document.createElement("select");
+  for (const value of ["in", "out"]) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    role.append(option);
+  }
+  if (current) role.value = current.role;
+  role.hidden = !checkbox.checked;
+
+  checkbox.addEventListener("change", () => {
+    role.hidden = !checkbox.checked;
+    updateSaveButton();
+  });
+  role.addEventListener("change", updateSaveButton);
+
+  item.append(label, role);
+  return item;
+}
+
+// Opens the modal empty for a new pool, or filled in from pool to edit it.
+async function openPoolModal(pool = null) {
+  editingPool = pool;
+  poolModalTitle.textContent = pool ? "Edit pool" : "New pool";
+  savePoolButton.textContent = pool ? "Save" : "Make pool";
+  deletePoolButton.hidden = !pool;
+
+  poolNameInput.value = pool ? pool.name : "";
+  poolCapacityInput.value = pool ? pool.capacity : "";
+  poolPublicInput.checked = pool ? pool.isPublic : false;
   poolModalError.textContent = "";
-  makePoolButton.disabled = true;
+  poolModalSensors.replaceChildren();
+  savePoolButton.disabled = true;
   poolModal.showModal();
 
   const sensors = await getSensors();
-  const items = sensors.map((sensor) => {
-    const item = document.createElement("li");
-    const label = document.createElement("label");
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.value = sensor.id;
-    label.append(checkbox, sensor.id);
+  const members = pool ? pool.sensors : [];
+  poolModalSensors.replaceChildren(...sensors.map((sensor) =>
+    makeSensorItem(sensor, members.find((s) => s.sensorId === sensor.id))
+  ));
+  updateSaveButton();
+}
 
-    // In or out. Only shown when the sensor is ticked.
-    const role = document.createElement("select");
-    for (const value of ["in", "out"]) {
-      const option = document.createElement("option");
-      option.value = value;
-      option.textContent = value;
-      role.append(option);
-    }
-    role.hidden = true;
-    checkbox.addEventListener("change", () => {
-      role.hidden = !checkbox.checked;
-      updateMakePoolButton();
-    });
-    role.addEventListener("change", updateMakePoolButton);
-
-    item.append(label, role);
-    return item;
-  });
-  poolModalSensors.replaceChildren(...items);
-});
+document.getElementById("add-pool").addEventListener("click", () => openPoolModal());
 
 document.getElementById("close-pool-modal").addEventListener("click", () => {
   poolModal.close();
 });
 
-// Sends the new pool to the server. On success, closes the modal and refreshes both tables.
+// Makes or edits the pool on the server. On success, closes the modal and refreshes both tables.
 // On failure, shows the server's message (e.g. "Pool needs a name.").
-makePoolButton.addEventListener("click", async () => {
+savePoolButton.addEventListener("click", async () => {
   const sensors = [...poolModalSensors.querySelectorAll("li")]
     .map((item) => ({
       checkbox: item.querySelector("input[type=checkbox]"),
@@ -123,16 +145,34 @@ makePoolButton.addEventListener("click", async () => {
     name: poolNameInput.value,
     capacity: Number(poolCapacityInput.value),
     sensors,
+    isPublic: poolPublicInput.checked,
   };
 
-  makePoolButton.disabled = true;
+  savePoolButton.disabled = true;
   poolModalError.textContent = "";
   try {
-    await createPool(pool);
+    if (editingPool) {
+      await updatePool(editingPool.id, pool);
+    } else {
+      await createPool(pool);
+    }
     poolModal.close();
     showTables();
   } catch (err) {
     poolModalError.textContent = err.message;
-    makePoolButton.disabled = false;
+    savePoolButton.disabled = false;
+  }
+});
+
+deletePoolButton.addEventListener("click", async () => {
+  if (!confirm(`Delete ${editingPool.name}?`)) return;
+
+  poolModalError.textContent = "";
+  try {
+    await deletePool(editingPool.id);
+    poolModal.close();
+    showTables();
+  } catch (err) {
+    poolModalError.textContent = err.message;
   }
 });

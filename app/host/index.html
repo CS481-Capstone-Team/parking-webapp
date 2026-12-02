@@ -52,14 +52,18 @@
 
   <dialog id="pool-modal">
     <div class="section-header">
-      <h2>Sensors</h2>
+      <h2 id="pool-modal-title">New pool</h2>
       <button id="close-pool-modal" class="round-button" aria-label="Close">&times;</button>
     </div>
     <input id="pool-name" type="text" placeholder="Pool name">
     <input id="pool-capacity" type="number" min="1" step="1" placeholder="Capacity">
+    <label class="checkbox-row">
+      <input id="pool-public" type="checkbox"> Public
+    </label>
     <ul id="pool-modal-sensors"></ul>
     <p id="pool-modal-error" class="error"></p>
-    <button id="make-pool" class="primary-button" disabled>Make pool</button>
+    <button id="save-pool" class="primary-button" disabled>Make pool</button>
+    <button id="delete-pool" class="danger-button" hidden>Delete pool</button>
   </dialog>
 
   <script type="module" src="./main.js"></script>

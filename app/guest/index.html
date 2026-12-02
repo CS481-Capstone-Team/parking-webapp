@@ -3,11 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Guest</title>
+  <title>Guest Dashboard</title>
   <link rel="stylesheet" href="/style.css">
 </head>
+
+
 <body class="placeholder">
-  <div>
+  <!-- <div>
     <p>This is the Guest dashboard. Add the Guest items here! :)</p>
     <ul>
       <li>G-01 Search establishment: search by name and pick one.</li>
@@ -15,8 +17,39 @@
       <li>G-03 See availability: name and availability (capacity minus cars inside), kept between 0 and capacity. Live.</li>
       <li>G-04 See full: show "Full" when availability is 0. Live.</li>
     </ul>
-  </div>
+  </div> -->
+
+
+  <h1>Guest Dashboard</h1>
+
+  <!-- G-01: Search for an establishment -->
+  <section>
+    <h2>Search Establishment</h2>
+
+    <input
+      type="text"
+      id="establishment-search"
+      placeholder="Enter establishment name..."
+    >
+
+    <div id="search-results"></div>
+    <p id="search-message"></p>
+  </section>
+
+  <!-- G-02 and G-03: Display public parking lots and availability -->
+  <section id="parking-section" hidden>
+
+    <h2 id="establishment-name"></h2>
+
+    <h3>Public Parking Lots</h3>
+
+    <div id="parking-lots"></div>
+
+    <p id="parking-message"></p>
+
+  </section>
 
   <script type="module" src="./main.js"></script>
+
 </body>
 </html>

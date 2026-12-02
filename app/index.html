@@ -1,17 +1,83 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Parking</title>
+
+  <title>ParkFinder | Welcome</title>
+
   <link rel="stylesheet" href="/style.css">
 </head>
+
 <body class="start">
-  <form action="/host/">
-    <button>I am a Host</button>
-  </form>
-  <form action="/guest/">
-    <button>I am a Guest</button>
-  </form>
+
+  <header class="start-navbar">
+    <div class="start-logo">
+      <span class="logo-icon">P</span>
+      ParkFinder
+    </div>
+
+    <span class="welcome-label">Parking made easier</span>
+  </header>
+
+  <main class="start-container">
+
+    <div class="welcome-content">
+
+      <span class="welcome-tag">WELCOME </span>
+
+      <h1>
+        Find parking.<br>
+      </h1>
+
+    </div>
+
+    <div class="role-container">
+
+      <!-- Host option -->
+      <form action="/host/" class="role-card host-card">
+
+        <div class="role-icon host-icon">
+          🏢
+        </div>
+
+        <h2>I'm a Host</h2>
+
+        <button type="submit" class="role-button host-button">
+          Host Dashboard →
+        </button>
+
+      </form>
+
+      <!-- Guest option -->
+      <form action="/guest/" class="role-card guest-card">
+
+        <div class="role-icon guest-icon">
+          🚗
+        </div>
+
+        <h2>I'm a Guest</h2>
+
+        <!-- <p>
+          Search for establishments, explore public
+          parking lots, and find available spaces.
+        </p> -->
+
+        <button type="submit" class="role-button guest-button">
+          Find Parking more easily →
+        </button>
+
+      </form>
+
+    </div>
+
+    <!-- <footer class="start-footer">
+      ParkFinder · Making parking simpler.
+    </footer> -->
+
+  </main>
+
 </body>
 </html>

@@ -147,8 +147,7 @@ async function loadParkingLots(establishmentId) {
     parkingMessage.textContent = "";
 
     if (pools.length === 0) {
-      parkingMessage.textContent =
-        "No public parking lots found.";
+      parkingMessage.textContent = "No public parking lots found.";
       return;
     }
 
@@ -179,13 +178,15 @@ async function loadParkingLots(establishmentId) {
       // G-04: Display Full when availability is zero
       const status = document.createElement("p");
 
-      if (available === 0) {
-        status.textContent = "Full";
-        status.style.color = "red";
-      } else {
+      // Display "Full" when availability is zero, otherwise "Available"
+
+       if (available === 0) {
+          status.textContent = "Full";
+          status.className = "status full";
+          } else {
         status.textContent = "Available";
-        status.style.color = "green";
-      }
+        status.className = "status available";
+       }
 
       card.appendChild(status);
 
@@ -195,10 +196,8 @@ async function loadParkingLots(establishmentId) {
 
   } catch (error) {
 
-    if (selectedEstablishment &&
-        selectedEstablishment.id === establishmentId) {
-      parkingMessage.textContent =
-        "Error loading parking lots: " + error.message;
+    if (selectedEstablishment && selectedEstablishment.id === establishmentId) {
+      parkingMessage.textContent = "Error loading parking lots: " + error.message;
     }
 
   }

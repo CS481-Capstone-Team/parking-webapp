@@ -10,16 +10,42 @@
   <h1><span class="light">Welcome</span> Mr. Establishment Owner</h1>
 
   <section id="sensors">
-    <h2>Sensors</h2>
+    <div class="section-header">
+      <h2>Sensors</h2>
+      <button id="add-sensor" class="round-button" aria-label="Add sensor">+</button>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Sensor</th>
+          <th>Status</th>
+          <th>Battery</th>
+          <th>Pool</th>
+        </tr>
+      </thead>
+      <tbody id="sensor-rows"></tbody>
+    </table>
   </section>
 
   <section id="pools">
-    <h2>Pools</h2>
+    <div class="section-header">
+      <h2>Pools</h2>
+      <button id="add-pool" class="round-button" aria-label="Add pool">+</button>
+    </div>
   </section>
 
   <section id="history">
     <h2>History</h2>
   </section>
+
+  <dialog id="pool-modal">
+    <div class="section-header">
+      <h2>Sensors</h2>
+      <button id="close-pool-modal" class="round-button" aria-label="Close">&times;</button>
+    </div>
+    <input id="pool-name" type="text" placeholder="Pool name">
+    <ul id="pool-modal-sensors"></ul>
+  </dialog>
 
   <script type="module" src="./main.js"></script>
 </body>

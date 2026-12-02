@@ -88,9 +88,107 @@ section h2 {
   margin-bottom: 20px;
 }
 
+/* Title on the left, buttons on the right */
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+.section-header h2 {
+  margin-bottom: 0;
+}
+
+.round-button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background-color: #2563EB;
+  color: white;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.round-button:hover {
+  background-color: #1D4ED8;
+}
+
 section h3 {
   color: #334155;
   margin-bottom: 15px;
+}
+
+/* =====================================
+   TABLES
+===================================== */
+
+section table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+section th,
+section td {
+  padding: 12px 15px;
+  text-align: left;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+section th {
+  color: #64748B;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* =====================================
+   MODAL
+===================================== */
+
+dialog {
+  width: 90%;
+  max-width: 480px;
+  margin: auto;
+  padding: 30px;
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.2);
+}
+
+dialog::backdrop {
+  background-color: rgba(15, 23, 42, 0.4);
+}
+
+dialog h2 {
+  color: #172554;
+  font-size: 22px;
+}
+
+dialog input {
+  width: 100%;
+  padding: 12px 15px;
+  margin-bottom: 15px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
+  font-size: 15px;
+  outline: none;
+}
+
+dialog input:focus {
+  border-color: #2563EB;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+dialog ul {
+  list-style: none;
+}
+
+dialog li {
+  padding: 12px 0;
+  border-bottom: 1px solid #E2E8F0;
 }
 
 /* =====================================

@@ -99,6 +99,9 @@ function checkSensors(sensors, poolId) {
 }
 
 function checkNewPool(body) {
+  if ("isPublic" in body && typeof body.isPublic !== "boolean") {
+    return "isPublic must be true or false.";
+  }
   return checkName(body.name) ?? checkCapacity(body.capacity) ?? checkSensors(body.sensors, null);
 }
 
@@ -157,7 +160,7 @@ export const handlers = [
     return HttpResponse.json(hostPools().map(toHostPool));
   }),
 
-  // H-03: make a new pool. Body: { name, capacity, sensors: [{ sensorId, role }] }
+  // H-03: make a new pool. Body: { name, capacity, sensors: [{ sensorId, role }], isPublic? }. Private unless isPublic is true.
   http.post("/api/pools", async ({ request }) => {
     const body = await request.json();
     const problem = checkNewPool(body);
@@ -170,7 +173,7 @@ export const handlers = [
       establishmentId: HOST_ESTABLISHMENT_ID,
       name: body.name.trim(),
       capacity: body.capacity,
-      isPublic: false,
+      isPublic: body.isPublic ?? false,
       sensors: body.sensors.map(({ sensorId, role }) => ({ sensorId, role })),
       resetAt: new Date().toISOString(),
       resetCount: 0,

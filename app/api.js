@@ -38,7 +38,8 @@ export function getPools() {
   return request("GET", "/api/pools");
 }
 
-// H-03: pool = { name, capacity, sensors: [{ sensorId, role: "in" | "out" }] }. Returns the new pool.
+// H-03: pool = { name, capacity, sensors: [{ sensorId, role: "in" | "out" }], isPublic? }. Returns the new pool.
+// Private unless isPublic is true.
 export function createPool(pool) {
   return request("POST", "/api/pools", pool);
 }
